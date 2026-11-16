@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 OUTPUT = ROOT
 SOURCE = OUTPUT / '朱双泉-全栈工程师.md'
 TARGET = OUTPUT / '朱双泉-全栈工程师.pdf'
+ROLE = 'AI Agent 应用开发工程师'
 pdfmetrics.registerFont(TTFont('ResumeSC', '/System/Library/Fonts/STHeiti Light.ttc', subfontIndex=1))
 pdfmetrics.registerFont(TTFont('ResumeSCBold', '/System/Library/Fonts/STHeiti Medium.ttc', subfontIndex=1))
 pdfmetrics.registerFontFamily('ResumeSC', normal='ResumeSC', bold='ResumeSCBold', italic='ResumeSC', boldItalic='ResumeSCBold')
@@ -28,13 +29,13 @@ for key, settings in {
     'name': dict(fontSize=28, leading=34, fontName='ResumeSCBold'),
     'role': dict(fontSize=14, leading=22, textColor=ACCENT),
     'meta': dict(fontSize=8.6, leading=14, textColor=MUTED),
-    'section': dict(fontSize=11.4, leading=17, fontName='ResumeSCBold', spaceBefore=17, spaceAfter=6),
+    'section': dict(fontSize=11.4, leading=17, fontName='ResumeSCBold', spaceBefore=13, spaceAfter=6),
     'company': dict(fontSize=11, leading=16, fontName='ResumeSCBold'),
     'date': dict(fontSize=9, leading=16, textColor=MUTED, alignment=TA_RIGHT),
     'position': dict(fontSize=9.3, leading=15, textColor=MUTED, spaceAfter=6, keepWithNext=True),
     'project': dict(fontSize=10.5, leading=17, fontName='ResumeSCBold', spaceBefore=10, spaceAfter=7, keepWithNext=True),
     'body': dict(fontSize=11, leading=19, spaceAfter=9),
-    'bullet': dict(fontSize=11, leading=19, leftIndent=9, firstLineIndent=-9, spaceAfter=8),
+    'bullet': dict(fontSize=11, leading=19, leftIndent=9, firstLineIndent=-9, spaceAfter=6),
     'skill': dict(fontSize=9.6, leading=16, spaceAfter=4),
 }.items():
     defaults = dict(fontName='ResumeSC', textColor=INK, wordWrap='CJK', splitLongWords=False)
@@ -72,7 +73,9 @@ def page(canvas, doc):
     if doc.page > 1:
         canvas.setFont('ResumeSC', 8)
         canvas.setFillColor(MUTED)
-        canvas.drawString(50, h-29, '朱双泉  /  全栈工程师')
+        running_header = para(f'朱双泉  /  {ROLE}', 'meta')
+        running_header.wrap(w-100, 20)
+        running_header.drawOn(canvas, 50, h-33)
     canvas.setStrokeColor(LINE)
     canvas.line(50, 31, w-50, 31)
     canvas.setFillColor(MUTED)
@@ -84,7 +87,7 @@ def page(canvas, doc):
 
 lines = [line.strip() for line in SOURCE.read_text(encoding='utf-8').splitlines() if line.strip()]
 story = []
-header = Table([[para('朱双泉', 'name'), para('全栈工程师', 'role')]], colWidths=[108, WIDTH-108])
+header = Table([[para('朱双泉', 'name'), para(ROLE, 'role')]], colWidths=[108, WIDTH-108])
 header.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0),('VALIGN',(0,0),(-1,-1),'BOTTOM')]))
 story += [header, Spacer(1, 9)]
 for line in lines[1:4]:
@@ -110,6 +113,10 @@ while i < len(lines):
         row=Table([[para(company,'company'),para(date,'date')]],colWidths=[WIDTH-120,120])
         row.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0),('RIGHTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0),('BOTTOMPADDING',(0,0),(-1,-1),0),('VALIGN',(0,0),(-1,-1),'TOP')]))
         row.keepWithNext = True
+        if i + 2 < len(lines) and lines[i + 2].startswith('团队背景：'):
+            team = lines[i + 2].removeprefix('团队背景：').replace('｜', ' / ')
+            position = f'{position}  ·  {team}'
+            i += 1
         story += [Spacer(1,22 if continued else 10),row,para(position,'position')]
         i += 1
     elif line.startswith('**项目：'):
@@ -125,5 +132,5 @@ while i < len(lines):
         story.append(para(line))
     i += 1
 
-doc=SimpleDocTemplate(str(TARGET), pagesize=A4, leftMargin=44, rightMargin=44, topMargin=40, bottomMargin=45, title='朱双泉 - 全栈工程师',author='朱双泉')
+doc=SimpleDocTemplate(str(TARGET), pagesize=A4, leftMargin=44, rightMargin=44, topMargin=40, bottomMargin=45, title=f'朱双泉 - {ROLE}',author='朱双泉')
 doc.build(story,onFirstPage=page,onLaterPages=page)
