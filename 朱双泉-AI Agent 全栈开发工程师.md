@@ -73,9 +73,9 @@ Volvo 汽车官方 App 内的智能顾问产品，从 0 到 1 建设并持续迭
 
 - **Agent Workflow：** 基于 LangGraph 构建 Agent 工作流，完成意图识别、条件路由、上下文管理、知识检索、工具执行及结果整合，核心意图识别准确率达到 92%+。
 - **企业级 RAG：** 负责企业知识库检索链路建设，覆盖文档解析、切片、索引、关键词检索、向量检索、混合检索及引用溯源；通过检索策略优化，Top-K 召回命中率提升约 20%，引用准确率达到 95%+。
-- **Tool Calling：** 实现 Agent 与业务工具的调用链路，支持工具参数传递、请求执行、结果回传及异常处理，覆盖经销商选择、预约表单、人工转接等业务场景。
-- **流式交互：** 基于 SSE 实现模型流式文本、知识引用及工具事件传输，TTFT P95 控制在 1200ms 以内。
-- **多端交付：** 基于 Flutter 开发跨端客户端，支持 iOS、Android、HarmonyOS 多端业务交付，打通 Agent 服务与移动端交互链路。
+- **Tool Calling：** 实现业务工具调用与结果回传，定义 Tool Message 协议，将工具结果映射为客户端动作与业务卡片，支持经销商选择、预约表单及人工转接。
+- **流式交互：** 通过 SSE 增量传输文本、知识引用和工具事件，实现重试与异常兜底，TTFT P95 控制在 1200ms 以内。
+- **多端交付：** 以 Flutter 共享会话组件统一 iOS、Android、HarmonyOS 三端体验，支持历史回显与断点续聊。
 
 ### 深圳市法本信息技术股份有限公司｜大前端工程师
 
@@ -107,12 +107,12 @@ GitHub：[https://github.com/coderZsq/mkc](https://github.com/coderZsq/mkc)
 
 独立设计并研发的多媒体 AI 知识助手，采用 Flutter Client、Go Gateway、Python AI Service 三层架构，实现多媒体内容处理、知识检索、Agent 工作流及流式问答。
 
-- **三层系统架构：** 设计 Flutter、Go、Python 三层架构。Flutter 负责交互、上传、任务及问答引用；Go Gateway 负责认证、上传、会话与消息接口、业务请求及 SSE 转发；Python 服务负责多媒体处理、AI 任务、检索与 Agent Workflow。
+- **三层系统架构：** Flutter 负责上传、任务进度和引用跳转；Go 网关负责鉴权、文件与会话接口及 SSE 转发；Python 服务负责多媒体处理、检索和 Agent 编排。
 - **Agent Workflow：** 基于 LangGraph StateGraph 设计七类节点：Intent、Retrieve、Summarize、QA、Compare、Generate、Validate，通过条件路由与状态传递组织不同类型的任务执行。
-- **多媒体处理：** 实现音频转写、PDF 解析、OCR 兜底、文本清洗、Chunk 切分及向量化，构建多媒体知识处理链路。
-- **RAG 检索：** 基于 Milvus 实现向量检索与混合检索，支持问答引用溯源；针对音频内容保留时间戳，针对 PDF 内容保留页码信息。
+- **多媒体处理：** 用 faster-whisper 转写音频并保留时间戳，处理 PDF 解析与 OCR 兜底，统一清洗、切分与向量化。
+- **RAG 检索：** 基于 Milvus 实现向量与混合检索，保留 PDF 页码映射，支持从回答引用跳回音频时间点或 PDF 原文页。
 - **异步与流式交互：** 使用 Celery、Redis 构建异步任务处理机制，通过 SSE 实现任务进度反馈及增量回答。
 - **效果评估：** 构建 200+ 条多模态评测样本，结合 LLM-as-Judge 对核心问答效果进行评估，评测通过率达到 88%+。
-- **工程化实践：** 使用 Docker 组织多服务开发环境，实践 OpenTelemetry、Prometheus 可观测性建设，并配置 Kubernetes 本地开发环境。
+- **工程化实践：** 以 API 规范与模块接口契约推进多服务开发，使用 Docker 和 Kubernetes 配置本地环境，通过 OpenTelemetry、Prometheus 采集链路与指标。
 
 **技术栈：** Flutter、Dart、Go、Gin、GORM、Python、Flask、Celery、LangGraph、LlamaIndex、MySQL、Redis、MinIO、Milvus、Docker、Kubernetes、OpenTelemetry、Prometheus。
